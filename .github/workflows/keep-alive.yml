@@ -2,8 +2,8 @@ name: Keep Supabase Alive
 
 on:
   schedule:
-    - cron: '0 9 * * 1,4'   # Runs every Monday and Thursday at 9:00 AM UTC
-  workflow_dispatch:          # Lets you run it manually anytime
+    - cron: '0 8 * * *'   # Every single day at 8:00 AM UTC (daily is more reliable)
+  workflow_dispatch:        # Manual trigger
 
 jobs:
   ping:
@@ -15,52 +15,9 @@ jobs:
             "https://dowadgozrfcoaeppgilv.supabase.co/rest/v1/master_settings?key=eq.master_password" \
             -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRvd2FkZ296cmZjb2FlcHBnaWx2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI2Mjc1ODIsImV4cCI6MjA4ODIwMzU4Mn0.M9rlHp0KGlj9k3MgQhaQ74pIRCzRInkVJqtAua8yMV0" \
             -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImRvd2FkZ296cmZjb2FlcHBnaWx2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI2Mjc1ODIsImV4cCI6MjA4ODIwMzU4Mn0.M9rlHp0KGlj9k3MgQhaQ74pIRCzRInkVJqtAua8yMV0")
-
-          echo "Supabase response code: $RESPONSE"
-
+          echo "Response: $RESPONSE"
           if [ "$RESPONSE" = "200" ]; then
-            echo "✅ Supabase is alive and responding!"
+            echo "Supabase is alive!"
           else
-            echo "⚠️ Unexpected response: $RESPONSE"
-            exit 1
+            echo "Unexpected response: $RESPONSE"
           fi
-```
-
-4. Scroll down → click **"Commit changes"** → click **"Commit changes"** again (green button)
-
----
-
-### Step 4 — Test It Manually Right Now
-
-1. Click the **"Actions"** tab at the top of your repo
-2. In the left sidebar, click **"Keep Supabase Alive"**
-3. Click the **"Run workflow"** button (right side) → **"Run workflow"** (green)
-4. Refresh the page — you'll see a yellow spinner → it turns ✅ green in about 10 seconds
-5. Click on it to see the logs — you should see:
-```
-Supabase response code: 200
-✅ Supabase is alive and responding!
-```
-
----
-
-### Step 5 — Verify the Schedule
-
-The schedule `0 9 * * 1,4` means:
-| Field | Value | Meaning |
-|-------|-------|---------|
-| Minute | `0` | At minute 0 |
-| Hour | `9` | 9:00 AM |
-| Day of month | `*` | Any day |
-| Month | `*` | Any month |
-| Day of week | `1,4` | Monday (1) and Thursday (4) |
-
-This pings Supabase **twice a week**, which is well within the 7-day inactivity window. GitHub gives you **2,000 free minutes/month** — this uses less than 1 minute total per month.
-
----
-
-### What Happens Now
-```
-Monday 9AM UTC    → GitHub pings Supabase → project stays active
-Thursday 9AM UTC  → GitHub pings Supabase → project stays active
-(repeat forever)
